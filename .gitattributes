@@ -1,0 +1,6 @@
+# These files run in Linux containers, which need LF line endings.
+
+*.sh text eol=lf
+Dockerfile text eol=lf
+platform/*.tf text eol=lf
+workload/*.tf text eol=lf

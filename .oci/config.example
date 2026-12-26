@@ -1,0 +1,18 @@
+# Example OCI CLI configuration. Copy to .oci/config and replace every REPLACE_ value.
+
+# Used by the platform stack. Create the key with: keygen admin
+[ADMIN]
+user=ocid1.user.oc1..REPLACE_ME
+fingerprint=REPLACE_WITH_API_KEY_FINGERPRINT
+tenancy=ocid1.tenancy.oc1..REPLACE_ME
+region=ap-singapore-1
+key_file=/root/.oci/admin_key.pem
+
+# Used by the workload stack. Create the key with: keygen default
+# With the platform stack, platform setup-user then prints all five values.
+[DEFAULT]
+user=ocid1.user.oc1..REPLACE_ME
+fingerprint=REPLACE_WITH_API_KEY_FINGERPRINT
+tenancy=ocid1.tenancy.oc1..REPLACE_ME
+region=ap-singapore-1
+key_file=/root/.oci/default_key.pem

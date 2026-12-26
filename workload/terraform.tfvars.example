@@ -1,0 +1,58 @@
+# Example variables of the workload stack. Copy to workload/terraform.tfvars and fill in every uncommented value.
+
+# --- General ---
+
+# Printed by: platform setup-user. Without the platform stack, use the tenancy OCID. Find it with:
+# oci iam compartment list --query 'data[0]."compartment-id"' --raw-output
+compartment_id = "ocid1.tenancy.oc1..aaaa..."
+
+# Must be the home region, the same as in .oci/config. Find it with: oci iam region-subscription list --output table
+region = "ap-singapore-1"
+
+# Everything below has a default; uncomment to override it.
+
+# --- ARM VMs ---
+# VM.Standard.A1.Flex: 0 to 2 VMs, at most 2 OCPUs and 12 GB in total. Lowering count deletes the last VM and its disk.
+
+# arm_instances = {
+#   count         = 1
+#   ocpus         = 2  # Per VM
+#   memory_in_gbs = 12 # Per VM
+# }
+
+# --- AMD VMs ---
+# VM.Standard.E2.1.Micro: 0 to 2 VMs, fixed at 1/8 OCPU and 1 GB. Lowering count deletes the last VM and its disk.
+
+# amd_instances = {
+#   count = 0
+# }
+
+# --- All VMs ---
+
+# boot_volume_size_in_gbs   = 50 # Per VM; at most 200 in total
+# availability_domain_index = 0
+
+# --- Public IPs ---
+# VMs not listed here go to the private subnet. Adding or removing an existing VM recreates it and wipes its disk.
+
+# public_instances = [
+#   "vm-a1-flex-01",
+# ]
+
+# --- Network ---
+# Changing vcn recreates the network and every VM, wiping their disks. Do not change a subnet while it has VMs.
+
+# network_cidr = {
+#   vcn            = "10.0.0.0/16"
+#   public_subnet  = "10.0.1.0/24"
+#   private_subnet = "10.0.2.0/24"
+# }
+
+# --- SSH ---
+
+# Only used when a VM is created.
+# ssh_public_key_path = "~/.ssh/id_ecdsa.pub"
+
+# Range that may reach SSH; closed by default. 10.0.0.0/16 allows only the VCN, e.g. OCI Cloud Shell.
+# To connect from your own computer, use its public IP with /32 instead. Remove it when you no longer need SSH.
+# bootstrap_ssh_cidr = "10.0.0.0/16"

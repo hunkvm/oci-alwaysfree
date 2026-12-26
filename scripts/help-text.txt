@@ -1,0 +1,43 @@
+Usage: tf.sh <command> [args...] on Linux, tf.ps1 <command> [args...] on Windows
+
+General:
+  build                 Build the Docker image (Terraform + OCI CLI)
+  keygen ssh            Generate the SSH key of the VMs: .ssh/id_ecdsa*
+  keygen admin          Generate the API key of the ADMIN profile: .oci/admin_key*.pem
+  keygen default        Generate the API key of the DEFAULT profile: .oci/default_key*.pem
+  telegram test         Send a test message using TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID in .env
+  oci <args...>         Run the OCI CLI inside Docker (e.g. oci iam region list)
+  shell                 Open a bash shell inside Docker
+  cleanup (keys | state | config | cache | all) [--dry-run]
+                        Delete the local keys, the local state files of both stacks, the settings (.env, .oci/config,
+                        and terraform.tfvars of both stacks), the Terraform cache (.terraform of both stacks, the
+                        downloaded providers, and .succeeded of the watcher), or all of them; asks first.
+                        Refuses if a state still lists resources or the watcher is running; changes nothing in OCI
+
+Watcher (retries apply on the workload stack in the background):
+  watcher start         Start it, after workload init; it applies without asking, never deletes a VM,
+                        and notifies Telegram if set up
+  watcher stop          Stop it; waits for a running apply to finish
+  watcher logs          Follow its logs
+  watcher status        Show whether it is running
+
+Workload stack (workload/):
+  workload preflight    Validate the DEFAULT profile, keys, tfvars, and OCI auth
+  workload <args...>    Run Terraform on this stack; apply and destroy report changes to Telegram (e.g. workload plan)
+
+Platform stack (platform/):
+  platform preflight    Validate the ADMIN profile, tfvars, OCI auth, and that the local state is not outdated
+  platform setup-user   Upload and test the API key of terraform-user, made by keygen default;
+                        prints what to set in .oci/config and terraform.tfvars
+  platform <args...>    Run Terraform on this stack; apply and destroy report changes to Telegram (e.g. platform plan)
+
+State bucket:
+  platform state backup
+                        Upload the local platform state
+  platform state restore
+                        Download the platform state; never replaces a newer local state
+  platform state versions [--all]
+                        Show the newest versions of the states of both stacks; --all shows every version
+  platform state purge (platform | workload | all) [--dry-run]
+                        Permanently delete the state of one stack or both from the bucket, with all versions;
+                        asks first

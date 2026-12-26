@@ -1,0 +1,53 @@
+# Containers of this project: tools runs one command and exits, watcher retries terraform apply in the background.
+# tf.sh and tf.ps1 start both.
+
+services:
+  tools:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: oci-alwaysfree:latest
+    working_dir: /workspace
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/workspace
+      - ./.oci:/root/.oci
+      - ./.ssh:/root/.ssh
+      - tf-plugin-cache:/root/.terraform.d/plugin-cache
+    environment:
+      TF_PLUGIN_CACHE_DIR: /root/.terraform.d/plugin-cache
+      OCI_CLI_CONFIG_FILE: /root/.oci/config
+      OCI_CLI_SUPPRESS_FILE_PERMISSIONS_WARNING: "True"
+      TF_IN_AUTOMATION: ""
+    stdin_open: true
+    tty: true
+
+  watcher:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: oci-alwaysfree:latest
+    working_dir: /workspace
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - .:/workspace
+      - ./.oci:/root/.oci
+      - ./.ssh:/root/.ssh
+      - tf-plugin-cache:/root/.terraform.d/plugin-cache
+    environment:
+      TF_PLUGIN_CACHE_DIR: /root/.terraform.d/plugin-cache
+      OCI_CLI_CONFIG_FILE: /root/.oci/config
+      OCI_CLI_SUPPRESS_FILE_PERMISSIONS_WARNING: "True"
+      TF_IN_AUTOMATION: "1"
+    command: ["bash", "/workspace/scripts/run-watcher.sh"]
+    container_name: oci-alwaysfree-watcher
+    # Lets a running apply finish: killing it can leave a VM that is missing from the state.
+    stop_grace_period: 15m
+    restart: "no"
+
+volumes:
+  tf-plugin-cache:

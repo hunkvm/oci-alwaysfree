@@ -1,0 +1,24 @@
+# Example variables of the platform stack. Copy to platform/terraform.tfvars and fill in every uncommented value.
+
+# --- General ---
+
+# Find in the OCI Console: Profile menu > Tenancy.
+tenancy_id = "ocid1.tenancy.oc1..aaaa..."
+
+# Must be the home region: IAM changes and free storage only work there.
+region = "ap-singapore-1"
+
+# --- Emails ---
+
+# Receives the budget alerts.
+alert_email = "you@example.com"
+
+# Login email of terraform-user. No other user in the tenancy may have it; a +terraform alias works.
+terraform_user_email = "you+terraform@example.com"
+
+# Everything below has a default; uncomment to override it.
+
+# --- State bucket ---
+
+# Days to keep a replaced state version. The current state is never deleted.
+# state_version_retention_days = 15
